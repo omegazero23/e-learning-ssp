@@ -1,0 +1,40 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>{{ course.title }}</h2>
+        <p class="lead">{{ course.description }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <h4>Progress</h4>
+        <div class="progress" style="height: 25px;">
+            <div class="progress-bar" role="progressbar" style="width: {{ enrollment.progress }}%;" aria-valuenow="{{ enrollment.progress }}" aria-valuemin="0" aria-valuemax="100">{{ enrollment.progress }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h4>Lessons</h4>
+        <ul class="list-group">
+            {% for item in lessons %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">
+                        <a href="{% url 'lesson_detail' item.lesson.id %}" class="text-decoration-none">
+                            {{ item.lesson.order }}. {{ item.lesson.title }}
+                        </a>
+                    </h5>
+                </div>
+                {% if item.completed %}
+                    <span class="badge bg-success rounded-pill">Completed</span>
+                {% else %}
+                    <a href="{% url 'lesson_detail' item.lesson.id %}" class="btn btn-sm btn-outline-primary">Start</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

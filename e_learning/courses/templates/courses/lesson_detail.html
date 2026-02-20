@@ -1,0 +1,67 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'employee_course_list' %}">My Courses</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'course_detail' lesson.course.id %}">{{ lesson.course.title }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ lesson.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>{{ lesson.title }}</h3>
+                {% if is_completed %}
+                    <span class="badge bg-success">Completed</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if lesson.video_url %}
+                    <div class="ratio ratio-16x9 mb-4">
+                        <iframe src="{{ lesson.video_url }}" title="Lesson Video" allowfullscreen></iframe>
+                    </div>
+                {% endif %}
+                
+                <div class="card-text mb-4">
+                    {{ lesson.content|linebreaks }}
+                </div>
+                
+                {% if lesson.file %}
+                    <div class="alert alert-info">
+                        <a href="{{ lesson.file.url }}" target="_blank" class="btn btn-outline-info">Download Resource</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <div>
+                    {% if previous_lesson %}
+                        <a href="{% url 'lesson_detail' previous_lesson.id %}" class="btn btn-outline-secondary">&laquo; Previous</a>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    {% if not is_completed %}
+                        <form method="post" action="{% url 'complete_lesson' lesson.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Mark as Completed</button>
+                        </form>
+                    {% else %}
+                        {% if next_lesson %}
+                            <a href="{% url 'lesson_detail' next_lesson.id %}" class="btn btn-primary">Next Lesson &raquo;</a>
+                        {% else %}
+                            <a href="{% url 'course_detail' lesson.course.id %}" class="btn btn-primary">Back to Course</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

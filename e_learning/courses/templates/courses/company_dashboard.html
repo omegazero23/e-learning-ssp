@@ -1,0 +1,104 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <h2>Company Dashboard</h2>
+        <a href="{% url 'create_employee' %}" class="btn btn-success">Add New Employee</a>
+    </div>
+</div>
+<hr>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <h4>Employee Progress</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Course</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in employee_progress %}
+                    {% for course_data in item.courses %}
+                    <tr>
+                        <td>{{ item.employee.username }}</td>
+                        <td>{{ course_data.course }}</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: {{ course_data.progress }}%;" aria-valuenow="{{ course_data.progress }}" aria-valuemin="0" aria-valuemax="100">{{ course_data.progress }}%</div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if course_data.completed %}
+                                <span class="badge bg-success">Completed</span>
+                                {% if course_data.certificate_url %}
+                                    <a href="{{ course_data.certificate_url }}" target="_blank" class="badge bg-info text-dark">Certificate</a>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-warning text-dark">In Progress</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td>{{ item.employee.username }}</td>
+                        <td colspan="3">No enrollments yet.</td>
+                    </tr>
+                    {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="4">No employees found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                Assign Course
+            </div>
+            <div class="card-body">
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="employeeSelect" class="form-label">Select Employee</label>
+                        <select class="form-select" id="employeeSelect" onchange="updateAction(this)">
+                            <option selected disabled>Choose employee...</option>
+                            {% for employee in employees %}
+                                <option value="{{ employee.id }}">{{ employee.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="courseSelect" class="form-label">Select Course</label>
+                        <select class="form-select" name="course_id" id="courseSelect" required>
+                            {% for course in all_courses %}
+                                <option value="{{ course.id }}">{{ course.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="assignBtn" disabled>Assign Course</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateAction(select) {
+        var employeeId = select.value;
+        var form = select.form;
+        var btn = document.getElementById('assignBtn');
+        form.action = "/courses/company/assign/" + employeeId + "/";
+        btn.disabled = false;
+    }
+</script>
+{% endblock %}

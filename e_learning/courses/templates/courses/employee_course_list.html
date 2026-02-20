@@ -1,0 +1,39 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<h2>My Courses</h2>
+<div class="row mt-4">
+    {% for enrollment in enrollments %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ enrollment.course.title }}</h5>
+                <p class="card-text">{{ enrollment.course.description|truncatewords:20 }}</p>
+                
+                <div class="progress mb-3">
+                    <div class="progress-bar" role="progressbar" style="width: {{ enrollment.progress }}%;" aria-valuenow="{{ enrollment.progress }}" aria-valuemin="0" aria-valuemax="100">{{ enrollment.progress }}%</div>
+                </div>
+                
+                <a href="{% url 'course_detail' enrollment.course.id %}" class="btn btn-primary">
+                    {% if enrollment.completed %}Review Course{% else %}Continue Learning{% endif %}
+                </a>
+                
+                {% if enrollment.completed %}
+                    <span class="badge bg-success float-end mt-2">Completed</span>
+                    {% if enrollment.certificate %}
+                        <a href="{{ enrollment.certificate.url }}" class="btn btn-sm btn-warning mt-2 d-block" target="_blank">Download Certificate</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted">
+                Enrolled: {{ enrollment.enrolled_at|date:"M d, Y" }}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <p>You satisfy enrolled in any courses yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
